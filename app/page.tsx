@@ -1,65 +1,147 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+
+export default function Dashboard() {
+  const [loading, setLoading] = useState<string | null>(null);
+
+
+  const triggerEvent = async (id: string, eventName: string, data: any) => {
+    setLoading(id);
+    try {
+      await fetch("/api/trigger", {
+        method: "POST",
+        body: JSON.stringify({ eventName, data }),
+      });
+      alert(`Event '${eventName}' sent! Check your Inngest Dashboard.`);
+    } catch (e) {
+      console.error(e);
+      alert("Failed to send event");
+    } finally {
+      setLoading(null);
+    }
+  };
+
+  // Special function for the Price Hunter to ask for user input
+  const handlePriceHunt = () => {
+    const product = prompt("What product do you want to find the cheapest price for?", "iPhone 15 Pro");
+    if (!product) return; // Stop if user clicked cancel
+
+    triggerEvent("price", "agent/price-hunt", { product });
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-gray-950 text-gray-100 p-8 font-sans">
+      <div className="max-w-4xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="text-center space-y-2">
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+            Inngest AI Control Center
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-gray-400">
+            Trigger background events without blocking your UI
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Dashboard Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          {/* Card 1: Simple Flow */}
+          <Card
+            title="👋 Simple Greeter"
+            description="A basic 'Hello World' function with a small sleep delay."
+            icon="⚡"
+            isLoading={loading === "greet"}
+            onClick={() =>
+              triggerEvent("greet", "test/hello.world", { name: "User" })
+            }
+          />
+
+          {/* Card 2: AI Workflow */}
+          <Card
+            title="🤖 AI Agent Workflow"
+            description="Triggers a multi-step flow: Search → Analyze → Delay → Save DB."
+            icon="🧠"
+            isLoading={loading === "ai"}
+            onClick={() =>
+              triggerEvent("ai", "ai/start.job", { query: "Next.js 14" })
+            }
+          />
+
+          {/* Card 3: Error Handling */}
+          <Card
+            title="💥 Risky Operation"
+            description="Simulates an API failure to demonstrate Inngest's Auto-Retry."
+            icon="🔁"
+            isLoading={loading === "risk"}
+            onClick={() => triggerEvent("risk", "test/risky.task", {})}
+          />
+
+          {/* 👇 THIS IS THE NEW CARD WE ADDED 👇 */}
+          <Card
+            title="💰 Price Hunter"
+            description="Agents search the web in parallel to find the best deal."
+            icon="🛍️"
+            isLoading={loading === "price"}
+            onClick={handlePriceHunt} 
+          />
+          {/* 👆 ---------------------------- 👆 */}
+
+          {/* Card 5: Info Card */}
+          <div className="md:col-span-2 p-6 rounded-2xl border border-gray-800 bg-gray-900/50 flex flex-col justify-center items-center text-center space-y-4">
+            <div className="text-4xl">👀</div>
+            <div>
+              <h3 className="text-xl font-bold text-white">View Progress</h3>
+              <p className="text-sm text-gray-400 mt-2">
+                Open the Local Dashboard to see these functions execute in real-time.
+              </p>
+            </div>
+            <a
+              href="http://localhost:8288"
+              target="_blank"
+              className="text-blue-400 hover:text-blue-300 underline underline-offset-4"
+            >
+              Open localhost:8288 &rarr;
+            </a>
+          </div>
         </div>
-      </main>
+      </div>
+    </div>
+  );
+}
+
+
+function Card({
+  title,
+  description,
+  icon,
+  onClick,
+  isLoading,
+}: {
+  title: string;
+  description: string;
+  icon: string;
+  onClick: () => void;
+  isLoading: boolean;
+}) {
+  return (
+    <div className="p-6 rounded-2xl border border-gray-800 bg-gray-900 hover:bg-gray-800/80 transition-all duration-200 flex flex-col justify-between space-y-4 shadow-xl">
+      <div className="space-y-2">
+        <div className="text-4xl mb-2">{icon}</div>
+        <h3 className="text-xl font-bold text-white">{title}</h3>
+        <p className="text-sm text-gray-400 leading-relaxed">{description}</p>
+      </div>
+      <button
+        onClick={onClick}
+        disabled={isLoading}
+        className={`w-full py-3 px-4 rounded-lg font-medium transition-all transform active:scale-95 ${
+          isLoading
+            ? "bg-gray-700 text-gray-400 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20"
+        }`}
+      >
+        {isLoading ? "Sending Event..." : "Trigger Event"}
+      </button>
     </div>
   );
 }
